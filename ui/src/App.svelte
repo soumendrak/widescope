@@ -9,6 +9,7 @@
   import { parsePermalink, decodeTrace } from './lib/permalink';
   import { connectLive, disconnectLive } from './lib/live';
   import { loadRecent } from './lib/recent';
+  import { readStored, writeStored } from './lib/safeStorage';
   import { SAMPLE_TRACE } from './lib/sample';
   import { formatTraceText } from './lib/formatTrace';
   import { traceState } from './stores/trace';
@@ -63,9 +64,9 @@
   const LIVE_PARSE_DELAY_MS = 150;
 
   onMount(async () => {
-    theme.apply(resolveTheme(localStorage.getItem(STORAGE_KEY_THEME)));
+    theme.apply(resolveTheme(readStored(STORAGE_KEY_THEME)));
 
-    const storedView = localStorage.getItem(STORAGE_KEY_VIEW);
+    const storedView = readStored(STORAGE_KEY_VIEW);
     if (isViewName(storedView)) activeView.set(storedView);
 
     void loadRecent();
@@ -322,12 +323,12 @@
   $: warnings = state.summary?.warnings ?? [];
   $: initWarnings = wasmReady ? getInitWarnings() : [];
   $: allWarnings = [...initWarnings, ...warnings];
-  $: localStorage.setItem(STORAGE_KEY_THEME, $theme);
-  $: localStorage.setItem(STORAGE_KEY_VIEW, $activeView);
+  $: writeStored(STORAGE_KEY_THEME, $theme);
+  $: writeStored(STORAGE_KEY_VIEW, $activeView);
   $: {
     try {
       if (editorValue.trim()) {
-        localStorage.setItem(STORAGE_KEY_EDITOR, editorValue);
+        writeStored(STORAGE_KEY_EDITOR, editorValue);
       }
     } catch { /* ignore */ }
   }
